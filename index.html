@@ -206,8 +206,8 @@
         /* ================= TULIPANES BLANCOS, ELEGANTES Y VISIBLES ================= */
         .tulip-corner {
             position: absolute;
-            width: 95px;
-            height: 112px;
+            width: 78px;
+            height: 110px;
             z-index: 8;
             opacity: 0;
             transform: scale(0.72) rotate(-7deg);
@@ -218,13 +218,13 @@
         }
 
         .tulip-corner.top-left {
-            top: -15px;
-            left: -15px;
+            top: -22px;
+            left: -20px;
         }
 
         .tulip-corner.bottom-right {
-            bottom: -15px;
-            right: -15px;
+            bottom: -24px;
+            right: -18px;
             transform: scale(0.72) rotate(7deg);
         }
 
@@ -460,7 +460,12 @@
         }
 
         .btn-subtle:active { transform: scale(0.98); }
-        .saving-image .action-buttons-grid { visibility: hidden; }
+        .keepsake-flowers { display: none; flex-direction: column; align-items: center; width: 100%; margin-top: 10px; }
+        .bouquet { display: flex; align-items: flex-end; justify-content: center; height: 124px; }
+        .bouquet .bq { flex: none; }
+        .keepsake-caption { font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-primary); }
+        .saving-image .action-buttons-grid { display: none; }
+        .saving-image .keepsake-flowers { display: flex; }
 
         /* Estilos especiales para impresión / guardado en PDF */
         @media print {
@@ -523,148 +528,8 @@
 
             <!-- Tulipanes blancos en las esquinas (Visibles en Etapas 2 y 4) -->
             <!-- Tulipanes blancos erguidos: decoración de la carta y del recuerdo final -->
-            <div class="tulip-corner top-left" id="tulip-top" aria-hidden="true">
-                <svg viewBox="0 0 120 140" width="100%" height="100%" role="img" aria-label="Tulipán blanco">
-                    <defs>
-                        <linearGradient id="petalOuter" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#ffffff"/>
-                            <stop offset="48%" stop-color="#f5f1e8"/>
-                            <stop offset="100%" stop-color="#cfc7b9"/>
-                        </linearGradient>
-                        <linearGradient id="petalInner" x1="0" y1="0" x2="0.9" y2="1">
-                            <stop offset="0%" stop-color="#fffefa"/>
-                            <stop offset="55%" stop-color="#eee9df"/>
-                            <stop offset="100%" stop-color="#c9c0b2"/>
-                        </linearGradient>
-                        <radialGradient id="petalCup" cx="50%" cy="18%" r="85%">
-                            <stop offset="0%" stop-color="#bdb3a6" stop-opacity=".52"/>
-                            <stop offset="42%" stop-color="#e6e0d6" stop-opacity=".22"/>
-                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                        </radialGradient>
-                        <linearGradient id="leafGreen" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#9caf83"/>
-                            <stop offset="100%" stop-color="#3f6044"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- Tallo y hojas -->
-                    <path d="M60 76 C59 96 61 115 58 136" fill="none" stroke="#64815a" stroke-width="4.2" stroke-linecap="round"/>
-                    <path d="M59 112 C45 91 26 87 17 96 C24 113 42 122 59 117Z" fill="url(#leafGreen)" stroke="#b5c49f" stroke-width=".9"/>
-                    <path d="M60 125 C72 103 91 94 101 101 C94 119 77 131 60 130Z" fill="#52734d" stroke="#a8bb92" stroke-width=".9"/>
-                    <path d="M23 99 C36 104 47 111 57 116 M96 104 C83 112 72 121 62 127" fill="none" stroke="#c8d3b6" stroke-width="1" opacity=".75"/>
-
-                    <!-- Pétalos posteriores: forman el volumen exterior de la copa -->
-                    <path d="M35 67 C25 54 27 34 40 20 C50 28 54 47 51 72 C45 74 39 72 35 67Z"
-                          fill="url(#petalOuter)" stroke="#d7d0c4" stroke-width="1.1"/>
-                    <path d="M85 67 C95 54 93 34 80 20 C70 28 66 47 69 72 C75 74 81 72 85 67Z"
-                          fill="url(#petalOuter)" stroke="#d7d0c4" stroke-width="1.1"/>
-
-                    <!-- Pétalos interiores laterales -->
-                    <path d="M42 67 C35 49 40 27 53 16 C61 28 62 49 57 73 C51 75 46 72 42 67Z"
-                          fill="url(#petalInner)" stroke="#d8d1c6" stroke-width="1"/>
-                    <path d="M78 67 C85 49 80 27 67 16 C59 28 58 49 63 73 C69 75 74 72 78 67Z"
-                          fill="url(#petalInner)" stroke="#d8d1c6" stroke-width="1"/>
-
-                    <!-- Pétalo central alto, característico del tulipán -->
-                    <path d="M49 68 C43 47 48 15 60 8 C72 15 77 47 71 68 C65 75 55 75 49 68Z"
-                          fill="url(#petalOuter)" stroke="#d1c9bd" stroke-width="1.1"/>
-
-                    <!-- Interior sombreado: da profundidad y sensación de copa -->
-                    <path d="M37 57 C43 66 51 71 60 72 C69 71 77 66 83 57
-                             C82 76 73 88 60 89 C47 88 38 76 37 57Z"
-                          fill="#e4ded4" opacity=".7"/>
-                    <path d="M39 57 C46 65 53 68 60 69 C67 68 74 65 81 57
-                             C79 76 71 84 60 85 C49 84 41 76 39 57Z"
-                          fill="url(#petalCup)" opacity=".95"/>
-
-                    <!-- Pétalos delanteros superpuestos: borde ondulado de la flor -->
-                    <path d="M37 56 C42 64 49 69 57 70 C57 79 51 85 46 82 C39 77 36 67 37 56Z"
-                          fill="url(#petalInner)" stroke="#d4cdc1" stroke-width=".8"/>
-                    <path d="M83 56 C78 64 71 69 63 70 C63 79 69 85 74 82 C81 77 84 67 83 56Z"
-                          fill="url(#petalInner)" stroke="#d4cdc1" stroke-width=".8"/>
-                    <path d="M49 66 C53 70 57 72 60 72 C63 72 67 70 71 66
-                             C72 78 67 86 60 87 C53 86 48 78 49 66Z"
-                          fill="#f7f4ed" stroke="#d7d0c5" stroke-width=".8"/>
-
-                    <!-- Pliegues y sombras suaves entre pétalos -->
-                    <path d="M43 30 C47 42 48 52 47 64 M60 16 C63 34 63 49 60 67
-                             M77 30 C73 42 72 52 73 64"
-                          fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".82"/>
-                    <path d="M47 54 C49 63 54 68 59 69 M73 54 C71 63 66 68 61 69"
-                          fill="none" stroke="#b8afa2" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
-                </svg>
-            </div>
-            <div class="tulip-corner bottom-right" id="tulip-bottom" aria-hidden="true">
-                <svg viewBox="0 0 120 140" width="100%" height="100%" role="img" aria-label="Tulipán blanco">
-                    <defs>
-                        <linearGradient id="petalOuter" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#ffffff"/>
-                            <stop offset="48%" stop-color="#f5f1e8"/>
-                            <stop offset="100%" stop-color="#cfc7b9"/>
-                        </linearGradient>
-                        <linearGradient id="petalInner" x1="0" y1="0" x2="0.9" y2="1">
-                            <stop offset="0%" stop-color="#fffefa"/>
-                            <stop offset="55%" stop-color="#eee9df"/>
-                            <stop offset="100%" stop-color="#c9c0b2"/>
-                        </linearGradient>
-                        <radialGradient id="petalCup" cx="50%" cy="18%" r="85%">
-                            <stop offset="0%" stop-color="#bdb3a6" stop-opacity=".52"/>
-                            <stop offset="42%" stop-color="#e6e0d6" stop-opacity=".22"/>
-                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-                        </radialGradient>
-                        <linearGradient id="leafGreen" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#9caf83"/>
-                            <stop offset="100%" stop-color="#3f6044"/>
-                        </linearGradient>
-                    </defs>
-
-                    <!-- Tallo y hojas -->
-                    <path d="M60 76 C59 96 61 115 58 136" fill="none" stroke="#64815a" stroke-width="4.2" stroke-linecap="round"/>
-                    <path d="M59 112 C45 91 26 87 17 96 C24 113 42 122 59 117Z" fill="url(#leafGreen)" stroke="#b5c49f" stroke-width=".9"/>
-                    <path d="M60 125 C72 103 91 94 101 101 C94 119 77 131 60 130Z" fill="#52734d" stroke="#a8bb92" stroke-width=".9"/>
-                    <path d="M23 99 C36 104 47 111 57 116 M96 104 C83 112 72 121 62 127" fill="none" stroke="#c8d3b6" stroke-width="1" opacity=".75"/>
-
-                    <!-- Pétalos posteriores: forman el volumen exterior de la copa -->
-                    <path d="M35 67 C25 54 27 34 40 20 C50 28 54 47 51 72 C45 74 39 72 35 67Z"
-                          fill="url(#petalOuter)" stroke="#d7d0c4" stroke-width="1.1"/>
-                    <path d="M85 67 C95 54 93 34 80 20 C70 28 66 47 69 72 C75 74 81 72 85 67Z"
-                          fill="url(#petalOuter)" stroke="#d7d0c4" stroke-width="1.1"/>
-
-                    <!-- Pétalos interiores laterales -->
-                    <path d="M42 67 C35 49 40 27 53 16 C61 28 62 49 57 73 C51 75 46 72 42 67Z"
-                          fill="url(#petalInner)" stroke="#d8d1c6" stroke-width="1"/>
-                    <path d="M78 67 C85 49 80 27 67 16 C59 28 58 49 63 73 C69 75 74 72 78 67Z"
-                          fill="url(#petalInner)" stroke="#d8d1c6" stroke-width="1"/>
-
-                    <!-- Pétalo central alto, característico del tulipán -->
-                    <path d="M49 68 C43 47 48 15 60 8 C72 15 77 47 71 68 C65 75 55 75 49 68Z"
-                          fill="url(#petalOuter)" stroke="#d1c9bd" stroke-width="1.1"/>
-
-                    <!-- Interior sombreado: da profundidad y sensación de copa -->
-                    <path d="M37 57 C43 66 51 71 60 72 C69 71 77 66 83 57
-                             C82 76 73 88 60 89 C47 88 38 76 37 57Z"
-                          fill="#e4ded4" opacity=".7"/>
-                    <path d="M39 57 C46 65 53 68 60 69 C67 68 74 65 81 57
-                             C79 76 71 84 60 85 C49 84 41 76 39 57Z"
-                          fill="url(#petalCup)" opacity=".95"/>
-
-                    <!-- Pétalos delanteros superpuestos: borde ondulado de la flor -->
-                    <path d="M37 56 C42 64 49 69 57 70 C57 79 51 85 46 82 C39 77 36 67 37 56Z"
-                          fill="url(#petalInner)" stroke="#d4cdc1" stroke-width=".8"/>
-                    <path d="M83 56 C78 64 71 69 63 70 C63 79 69 85 74 82 C81 77 84 67 83 56Z"
-                          fill="url(#petalInner)" stroke="#d4cdc1" stroke-width=".8"/>
-                    <path d="M49 66 C53 70 57 72 60 72 C63 72 67 70 71 66
-                             C72 78 67 86 60 87 C53 86 48 78 49 66Z"
-                          fill="#f7f4ed" stroke="#d7d0c5" stroke-width=".8"/>
-
-                    <!-- Pliegues y sombras suaves entre pétalos -->
-                    <path d="M43 30 C47 42 48 52 47 64 M60 16 C63 34 63 49 60 67
-                             M77 30 C73 42 72 52 73 64"
-                          fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".82"/>
-                    <path d="M47 54 C49 63 54 68 59 69 M73 54 C71 63 66 68 61 69"
-                          fill="none" stroke="#b8afa2" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
-                </svg>
-            </div>
+            <div class="tulip-corner top-left" id="tulip-top" aria-hidden="true"></div>
+            <div class="tulip-corner bottom-right" id="tulip-bottom" aria-hidden="true"></div>
 
             <!-- ================= ETAPA 1: BIENVENIDA ================= -->
             <section class="screen active" id="screen-1">
@@ -729,6 +594,13 @@
                 <div class="action-buttons-grid">
                     <button class="btn-subtle" id="save-memory-button" onclick="triggerSaveRecord()">Guardar recuerdo</button>
                 </div>
+
+                <!-- Solo visible en la imagen descargada: reemplaza al boton -->
+                <div class="keepsake-flowers" id="keepsake-flowers" aria-hidden="true">
+                    <div class="bouquet" id="bouquet"></div>
+                    <div class="divider-gold" style="margin:6px auto 6px;"><span></span><div class="divider-diamond"></div><span></span></div>
+                    <div class="keepsake-caption">Donde comienza nuestra historia</div>
+                </div>
             </section>
 
         </div>
@@ -784,20 +656,106 @@
             goToScreen(4);
         }
 
-        /* ================= FOTO / CÁMARA ================= */
-        function handlePhotoSelection(event) {
+        /* ================= TULIPANES REALISTAS (SVG autocontenido) ================= */
+        function tulipSVG(u) {
+            const edge = 'stroke="#d3c8b2" stroke-width=".7" stroke-linejoin="round"';
+            return `<svg viewBox="0 0 120 170" width="100%" height="100%" aria-hidden="true">
+<defs>
+  <linearGradient id="pl${u}" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f7f2e8"/><stop offset="1" stop-color="#e3dac8"/></linearGradient>
+  <linearGradient id="pr${u}" x1="1" y1="0" x2="0" y2="0.3"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f3ede0"/><stop offset="1" stop-color="#dcd2bf"/></linearGradient>
+  <linearGradient id="pb${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ebdd"/><stop offset="1" stop-color="#cdc2ab"/></linearGradient>
+  <linearGradient id="pc${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset=".6" stop-color="#ece5d4"/><stop offset="1" stop-color="#d4c9b2"/></linearGradient>
+  <linearGradient id="bs${u}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a9c08a" stop-opacity=".8"/><stop offset=".4" stop-color="#e8e5cf" stop-opacity=".3"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="st${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d7142"/><stop offset=".5" stop-color="#8aae74"/><stop offset="1" stop-color="#46663c"/></linearGradient>
+  <linearGradient id="lf${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c48f"/><stop offset=".6" stop-color="#628a58"/><stop offset="1" stop-color="#3d5f3a"/></linearGradient>
+</defs>
+<!-- hojas -->
+<path d="M58 160 C38 146 20 120 18 84 C32 100 50 120 59 146Z" fill="url(#lf${u})" stroke="#9db98a" stroke-width=".6"/>
+<path d="M24 92 C38 108 50 126 58 148" fill="none" stroke="#d3e2c3" stroke-width=".8" opacity=".7"/>
+<path d="M60 166 C78 152 98 134 102 104 C86 116 70 134 60 152Z" fill="url(#lf${u})" stroke="#9db98a" stroke-width=".6"/>
+<path d="M97 110 C84 124 70 140 61 156" fill="none" stroke="#d3e2c3" stroke-width=".8" opacity=".7"/>
+<!-- tallo -->
+<path d="M59 88 C57 112 62 138 58 168" fill="none" stroke="url(#st${u})" stroke-width="4.6" stroke-linecap="round"/>
+<!-- petalos posteriores -->
+<path d="M60 90 C38 88 26 66 30 44 C31 34 34 27 37 20 C46 28 55 38 60 58 C62 72 62 80 60 90Z" fill="url(#pb${u})" ${edge}/>
+<path d="M60 90 C82 88 94 66 90 44 C89 34 86 27 83 20 C74 28 65 38 60 58 C58 72 58 80 60 90Z" fill="url(#pb${u})" ${edge}/>
+<!-- petalo central -->
+<path d="M60 92 C42 86 38 56 45 34 C49 22 55 14 60 10 C65 14 71 22 75 34 C82 56 78 86 60 92Z" fill="url(#pc${u})" ${edge}/>
+<!-- petalos frontales -->
+<path d="M60 95 C40 93 30 72 36 50 C39 39 43 30 47 21 C54 30 60 46 61 66 C62 80 61 88 60 95Z" fill="url(#pl${u})" ${edge}/>
+<path d="M60 95 C80 93 90 72 84 50 C81 39 77 30 73 21 C66 30 60 46 59 66 C58 80 59 88 60 95Z" fill="url(#pr${u})" ${edge}/>
+<!-- sombra del pliegue y base verdosa -->
+<path d="M60 64 C61 76 60 86 60 95" fill="none" stroke="#b9ad94" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+<path d="M60 95 C34 91 24 62 31 40 C40 20 50 12 60 10 C70 12 80 20 89 40 C96 62 86 91 60 95Z" fill="url(#bs${u})"/>
+<!-- nervaduras y brillos -->
+<path d="M44 38 C42 54 44 72 50 86 M52 34 C52 52 55 70 57 84 M76 38 C78 54 76 72 70 86 M68 34 C68 52 65 70 63 84" fill="none" stroke="#cfc4ad" stroke-width=".6" opacity=".55" stroke-linecap="round"/>
+<path d="M41 52 C39 40 43 29 47 23 M79 52 C81 40 77 29 73 23 M58 22 C60 18 62 18 63 22" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".85" stroke-linecap="round"/>
+</svg>`;
+        }
+
+        const tulipTop = document.getElementById('tulip-top');
+        const tulipBottom = document.getElementById('tulip-bottom');
+        tulipTop.innerHTML = tulipSVG('a');
+        tulipBottom.innerHTML = tulipSVG('b');
+
+        // Ramo para la imagen descargada (reemplaza al botón)
+        (function buildBouquet() {
+            const items = [
+                { w: 70, h: 98, rot: -12, mr: -14 },
+                { w: 88, h: 124, rot: 0, mr: -14, z: 2 },
+                { w: 70, h: 98, rot: 12, mr: 0 }
+            ];
+            document.getElementById('bouquet').innerHTML = items.map((it, i) =>
+                `<div class="bq" style="width:${it.w}px;height:${it.h}px;transform:rotate(${it.rot}deg);transform-origin:50% 100%;margin-right:${it.mr}px;${it.z ? 'position:relative;z-index:2;' : ''}">${tulipSVG('q' + i)}</div>`
+            ).join('');
+        })();
+
+        /* ================= FOTO / CÁMARA (sin deformar) ================= */
+        let photoSource = null; // ImageBitmap o HTMLImageElement original
+
+        // Recorta la foto al tamaño exacto del marco (modo "cover") para que
+        // nunca se estire, ni en pantalla ni en la captura.
+        function renderPhoto() {
+            if (!photoSource) return;
+            const frame = document.getElementById('photo-container');
+            const r = frame.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+            const cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+            const sw = photoSource.width, sh = photoSource.height;
+            const scale = Math.max(cw / sw, ch / sh);
+            const dw = sw * scale, dh = sh * scale;
+            const c = document.createElement('canvas');
+            c.width = cw; c.height = ch;
+            const g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(photoSource, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+            const img = document.getElementById('user-photo-preview');
+            img.src = c.toDataURL('image/jpeg', 0.92);
+            img.style.display = 'block';
+            document.querySelector('.photo-placeholder-text').style.display = 'none';
+        }
+
+        async function handlePhotoSelection(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.getElementById('user-photo-preview');
-                    img.src = e.target.result;
-                    img.style.display = 'block';
-                    document.querySelector('.photo-placeholder-text').style.display = 'none';
+            if (!file) return;
+            try {
+                if (window.createImageBitmap) {
+                    photoSource = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                } else {
+                    photoSource = await new Promise((res, rej) => {
+                        const im = new Image();
+                        im.onload = () => res(im); im.onerror = rej;
+                        im.src = URL.createObjectURL(file);
+                    });
                 }
-                reader.readAsDataURL(file);
+                renderPhoto();
+            } catch (e) {
+                console.error(e);
+                alert('No se pudo abrir esa foto. Prueba con otra.');
             }
         }
+        window.addEventListener('resize', renderPhoto);
 
         async function triggerSaveRecord() {
             const card = document.getElementById('main-card');
@@ -808,13 +766,15 @@
             }
             button.disabled = true;
             button.textContent = 'Preparando recuerdo...';
-            document.body.classList.add('saving-image');
             try {
+                renderPhoto();
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                 const canvas = await html2canvas(card, {
                     backgroundColor: null,
                     scale: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
-                    useCORS: true, allowTaint: false, logging: false
+                    useCORS: true, allowTaint: false, logging: false,
+                    // El cambio botón -> flores se hace solo en la copia, sin parpadeo en pantalla
+                    onclone: (doc) => { doc.body.classList.add('saving-image'); }
                 });
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 if (!blob) throw new Error('No se pudo crear el archivo PNG.');
@@ -831,8 +791,6 @@
                 console.error('Error al generar el recuerdo:', error);
                 alert('No se pudo generar la imagen. Puedes hacer una captura de pantalla de esta tarjeta.');
                 button.textContent = 'Guardar recuerdo'; button.disabled = false;
-            } finally {
-                document.body.classList.remove('saving-image');
             }
         }
 
