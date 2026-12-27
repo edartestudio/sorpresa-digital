@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             --gold-primary: #d4af37;
@@ -100,6 +101,29 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
+        }
+
+        body.final-memory {
+            overflow-y: auto; overflow-x: hidden; align-items: flex-start;
+            padding: max(18px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
+        }
+        body.final-memory .stage-wrapper {
+            width: 94%; max-width: 560px; min-height: 0; max-height: none;
+            margin: auto; justify-content: flex-start;
+        }
+        body.final-memory .luxury-card {
+            min-height: 82dvh; padding: 52px 26px 38px; justify-content: center;
+        }
+        body.final-memory .screen { gap: 8px; }
+        body.final-memory #celebration-title {
+            font-size: clamp(1.25rem, 5vw, 1.75rem) !important;
+            line-height: 1.4; max-width: 95%; margin: 6px auto 8px;
+        }
+        body.final-memory .date-seal { font-size: .82rem; margin: 4px 0 16px; }
+        body.final-memory .story-text { font-size: clamp(1.15rem, 4.2vw, 1.4rem); }
+        @media (max-width: 480px) {
+            body.final-memory .stage-wrapper { width: 96%; }
+            body.final-memory .luxury-card { padding: 48px 20px 32px; min-height: 84dvh; }
         }
 
         .luxury-card {
@@ -381,12 +405,13 @@
 
         .photo-frame-container {
             position: relative;
-            width: 95px;
-            height: 112px;
-            margin: 0 auto 10px auto;
-            border-radius: 12px;
-            border: 2px dashed rgba(212, 175, 55, 0.5);
-            background: rgba(255, 255, 255, 0.03);
+            width: min(88%, 390px);
+            height: clamp(230px, 39vh, 370px);
+            margin: 10px auto 18px auto;
+            border-radius: 18px;
+            border: 2px dashed rgba(212, 175, 55, 0.62);
+            background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(212,175,55,0.035));
+            box-shadow: 0 12px 30px rgba(0,0,0,0.28), inset 0 0 22px rgba(212,175,55,0.06);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -402,10 +427,11 @@
         }
 
         .photo-placeholder-text {
-            font-size: 0.65rem;
+            font-size: clamp(0.95rem, 3.6vw, 1.15rem);
             color: var(--gold-light);
             text-align: center;
-            padding: 0 8px;
+            padding: 20px;
+            max-width: 260px;
             font-family: 'Cinzel', serif;
             line-height: 1.3;
         }
@@ -420,24 +446,21 @@
         .action-buttons-grid {
             display: flex;
             gap: 8px;
-            width: 100%;
-            margin-top: 4px;
+            width: min(88%, 390px);
+            margin: 8px auto 0;
             justify-content: center;
         }
 
         .btn-subtle {
-            background: transparent;
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            color: var(--gold-light);
-            padding: 8px 10px;
-            border-radius: 20px;
-            font-family: 'Cinzel', serif;
-            font-size: 0.62rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            cursor: pointer;
-            flex: 1;
+            background: linear-gradient(135deg, #f3dc99 0%, #d4af37 50%, #aa8218 100%);
+            border: 1px solid #fff3c4; color: #140d05; padding: 14px 18px;
+            border-radius: 28px; font-family: 'Cinzel', serif; font-size: 0.78rem;
+            font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+            cursor: pointer; width: 100%; box-shadow: 0 8px 22px rgba(212,175,55,0.22);
         }
+
+        .btn-subtle:active { transform: scale(0.98); }
+        .saving-image .action-buttons-grid { visibility: hidden; }
 
         /* Estilos especiales para impresión / guardado en PDF */
         @media print {
@@ -650,7 +673,7 @@
                 <h1>Sigue el camino y descubre la sorpresa</h1>
                 <div class="divider-gold"><span></span><div class="divider-diamond"></div><span></span></div>
                 <p class="story-text">
-                    Hay silencios que lo dicen todo, y caminos que sabían exactamente a dónde debían llevarnos. Porque me encanta estar contigo, tengo una sorpresa especial, gatita.
+                    Hay caminos que sabían exactamente a dónde debían llevarnos y porque me encanta estar contigo, gatita, llevo tiempo guardando esta sorpresa.
                 </p>
                 <button class="btn-gold" onclick="goToScreen(2)">Descubrir mi sorpresa</button>
             </section>
@@ -669,9 +692,9 @@
             <section class="screen" id="screen-3">
                 <span class="eyebrow-text">En este día especial</span>
                 <p class="story-text" style="margin-bottom: 8px;">
-                    Porque lo nuestro es una historia de ternura, complicidad y cariño...
+                    Porque nuestra historia de ternura, complicidad y cariño, merece tener un día especial...
                 </p>
-                <h2 style="color: #fff; font-size: 1.25rem; margin-bottom: 12px;">¿Quieres escribir una historia conmigo como mi enamorada?</h2>
+                <h2 style="color: #fff; font-size: 1.25rem; margin-bottom: 12px;">¿Quieres seguir escribiendo esta historia conmigo como mi enamorada?</h2>
                 
                 <div class="options-group">
                     <button class="btn-choice" onclick="selectAnswer(1)">
@@ -679,7 +702,7 @@
                         <span class="choice-icon">✦</span>
                     </button>
                     <button class="btn-choice" onclick="selectAnswer(2)">
-                        <span>¡Por fin! Te tardaste... mi vida. ✨</span>
+                        <span>¡Por fin! Te tardaste un poco... mi vida. ✨</span>
                         <span class="choice-icon">✦</span>
                     </button>
                     <button class="btn-choice" onclick="selectAnswer(3)">
@@ -704,8 +727,7 @@
                 </div>
 
                 <div class="action-buttons-grid">
-                    <button class="btn-subtle" onclick="triggerSaveRecord()">Guardar recuerdo</button>
-                    <button class="btn-subtle" onclick="window.print()">Imprimir / PDF</button>
+                    <button class="btn-subtle" id="save-memory-button" onclick="triggerSaveRecord()">Guardar recuerdo</button>
                 </div>
             </section>
 
@@ -715,6 +737,7 @@
     <script>
         /* ================= NAVEGACIÓN Y CONTROL VISUAL ================= */
         function goToScreen(step) {
+            document.body.classList.toggle('final-memory', step === 4);
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(`screen-${step}`).classList.add('active');
 
@@ -749,7 +772,7 @@
             const responses = {
                 1: { title: "«¡Hoy es nuestro primer día juntos como enamorados! ❤️»" },
                 2: { title: "«¡Nuestro primer paso juntos! ✨»" },
-                3: { title: "«Para siempre contigo 🌙»" }
+                3: { title: "«Cada capítulo contigo vale la pena 🌙»" }
             };
 
             document.getElementById('celebration-title').innerText = responses[choice].title;
@@ -776,9 +799,41 @@
             }
         }
 
-        function triggerSaveRecord() {
-            // Lógica para guardar recuerdo o invocar impresión optimizada en móvil
-            window.print();
+        async function triggerSaveRecord() {
+            const card = document.getElementById('main-card');
+            const button = document.getElementById('save-memory-button');
+            if (typeof html2canvas !== 'function') {
+                alert('No se pudo preparar la imagen. Comprueba tu conexión a internet e inténtalo de nuevo.');
+                return;
+            }
+            button.disabled = true;
+            button.textContent = 'Preparando recuerdo...';
+            document.body.classList.add('saving-image');
+            try {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const canvas = await html2canvas(card, {
+                    backgroundColor: null,
+                    scale: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
+                    useCORS: true, allowTaint: false, logging: false
+                });
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('No se pudo crear el archivo PNG.');
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url; link.download = 'Nuestro-recuerdo.png';
+                document.body.appendChild(link); link.click(); link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                button.textContent = '¡Recuerdo guardado! ❤️';
+                setTimeout(() => {
+                    button.textContent = 'Guardar recuerdo'; button.disabled = false;
+                }, 2200);
+            } catch (error) {
+                console.error('Error al generar el recuerdo:', error);
+                alert('No se pudo generar la imagen. Puedes hacer una captura de pantalla de esta tarjeta.');
+                button.textContent = 'Guardar recuerdo'; button.disabled = false;
+            } finally {
+                document.body.classList.remove('saving-image');
+            }
         }
 
         /* ================= PARTÍCULAS DORADAS Y ESTRELLAS ================= */
