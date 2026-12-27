@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
     
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             --gold-primary: #d4af37;
@@ -460,13 +459,6 @@
         }
 
         .btn-subtle:active { transform: scale(0.98); }
-        .keepsake-flowers { display: none; flex-direction: column; align-items: center; width: 100%; margin-top: 10px; }
-        .bouquet { display: flex; align-items: flex-end; justify-content: center; height: 124px; }
-        .bouquet .bq { flex: none; }
-        .keepsake-caption { font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-primary); }
-        .saving-image .action-buttons-grid { display: none; }
-        .saving-image .keepsake-flowers { display: flex; }
-
         /* Estilos especiales para impresión / guardado en PDF */
         @media print {
             body { background: #fff; color: #000; }
@@ -595,12 +587,6 @@
                     <button class="btn-subtle" id="save-memory-button" onclick="triggerSaveRecord()">Guardar recuerdo</button>
                 </div>
 
-                <!-- Solo visible en la imagen descargada: reemplaza al boton -->
-                <div class="keepsake-flowers" id="keepsake-flowers" aria-hidden="true">
-                    <div class="bouquet" id="bouquet"></div>
-                    <div class="divider-gold" style="margin:6px auto 6px;"><span></span><div class="divider-diamond"></div><span></span></div>
-                    <div class="keepsake-caption">Donde comienza nuestra historia</div>
-                </div>
             </section>
 
         </div>
@@ -698,18 +684,6 @@
         tulipTop.innerHTML = tulipSVG('a');
         tulipBottom.innerHTML = tulipSVG('b');
 
-        // Ramo para la imagen descargada (reemplaza al botón)
-        (function buildBouquet() {
-            const items = [
-                { w: 70, h: 98, rot: -12, mr: -14 },
-                { w: 88, h: 124, rot: 0, mr: -14, z: 2 },
-                { w: 70, h: 98, rot: 12, mr: 0 }
-            ];
-            document.getElementById('bouquet').innerHTML = items.map((it, i) =>
-                `<div class="bq" style="width:${it.w}px;height:${it.h}px;transform:rotate(${it.rot}deg);transform-origin:50% 100%;margin-right:${it.mr}px;${it.z ? 'position:relative;z-index:2;' : ''}">${tulipSVG('q' + i)}</div>`
-            ).join('');
-        })();
-
         /* ================= FOTO / CÁMARA (sin deformar) ================= */
         let photoSource = null; // ImageBitmap o HTMLImageElement original
 
@@ -757,25 +731,188 @@
         }
         window.addEventListener('resize', renderPhoto);
 
-        async function triggerSaveRecord() {
-            const card = document.getElementById('main-card');
-            const button = document.getElementById('save-memory-button');
-            if (typeof html2canvas !== 'function') {
-                alert('No se pudo preparar la imagen. Comprueba tu conexión a internet e inténtalo de nuevo.');
-                return;
+        /* ================= RECUERDO: dibujo directo en canvas (sin librerías) ================= */
+        function wrapLines(ctx, text, maxW) {
+            const words = text.split(/\s+/), lines = [];
+            let cur = '';
+            words.forEach(w => {
+                const t = cur ? cur + ' ' + w : w;
+                if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+            });
+            if (cur) lines.push(cur);
+            return lines;
+        }
+
+        function spacedText(ctx, text, cx, y, spacing) {
+            const chars = [...text];
+            const widths = chars.map(c => ctx.measureText(c).width);
+            const total = widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1);
+            let x = cx - total / 2;
+            ctx.textAlign = 'left';
+            chars.forEach((c, i) => { ctx.fillText(c, x, y); x += widths[i] + spacing; });
+            ctx.textAlign = 'center';
+        }
+
+        function roundRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function loadTulipImage(uid, w, h) {
+            const svg = tulipSVG(uid).replace('width="100%" height="100%"', `xmlns="http://www.w3.org/2000/svg" width="${w * 3}" height="${h * 3}"`);
+            return new Promise((res, rej) => {
+                const im = new Image();
+                im.onload = () => res(im);
+                im.onerror = () => rej(new Error('tulipan'));
+                im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            });
+        }
+
+        function drawTulip(ctx, img, cx, baseY, w, h, deg) {
+            ctx.save();
+            ctx.translate(cx, baseY);
+            ctx.rotate(deg * Math.PI / 180);
+            ctx.drawImage(img, -w / 2, -h, w, h);
+            ctx.restore();
+        }
+
+        async function buildKeepsakeCanvas() {
+            const S = 3, W = 390;
+            try {
+                await Promise.all(['400 12px Cinzel', '600 19px Cinzel', '700 10px Cinzel'].map(f => document.fonts.load(f)));
+            } catch (e) { /* si falla, usa la tipografía de respaldo */ }
+
+            const title = document.getElementById('celebration-title').innerText.trim();
+            const dateTxt = document.getElementById('official-date').innerText.trim();
+            const hasPhoto = !!photoSource;
+            const k = hasPhoto ? 1 : 1.5;
+
+            const m = document.createElement('canvas').getContext('2d');
+            m.font = '600 19px Cinzel, serif';
+            const titleLines = wrapLines(m, title, W - 90);
+            const LH = 28;
+
+            // Medidas verticales
+            let y = 62;
+            const eyebrowY = y; y += 34;
+            const titleY = y; y += titleLines.length * LH + 8;
+            const dateY = y; y += 40;
+            let photo = null;
+            if (hasPhoto) { photo = { x: (W - 310) / 2, y: y, w: 310, h: 350 }; y += photo.h + 26; }
+            else { y += 10; }
+            const bqH = Math.round(124 * k);
+            const bqBase = y + bqH; y = bqBase + 18;
+            const dividerY = y; y += 20;
+            const captionY = y; y += 52;
+            const H = Math.round(y);
+
+            const [t1, t2, t3, tc1, tc2] = await Promise.all([
+                loadTulipImage('s1', 70 * k, 98 * k), loadTulipImage('s2', 88 * k, 124 * k),
+                loadTulipImage('s3', 70 * k, 98 * k), loadTulipImage('c1', 58, 82), loadTulipImage('c2', 58, 82)
+            ]);
+
+            const cv = document.createElement('canvas');
+            cv.width = W * S; cv.height = H * S;
+            const c = cv.getContext('2d');
+            c.scale(S, S);
+            c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+
+            // Fondo de la tarjeta
+            c.save();
+            roundRectPath(c, 0, 0, W, H, 22); c.clip();
+            c.fillStyle = '#120914'; c.fillRect(0, 0, W, H);
+            let g = c.createRadialGradient(W / 2, H * 0.68, 0, W / 2, H * 0.68, H * 0.6);
+            g.addColorStop(0, 'rgba(245,195,85,0.22)'); g.addColorStop(0.5, 'rgba(158,27,36,0.2)'); g.addColorStop(1, 'rgba(18,9,20,0)');
+            c.fillStyle = g; c.fillRect(0, 0, W, H);
+            g = c.createLinearGradient(0, 0, W * 0.4, H);
+            g.addColorStop(0, 'rgba(24,18,34,0.9)'); g.addColorStop(1, 'rgba(10,8,16,0.96)');
+            c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+            // Textos
+            c.fillStyle = '#d4af37'; c.font = '400 11.5px Cinzel, serif';
+            spacedText(c, 'NUESTRA HISTORIA', W / 2, eyebrowY, 3);
+
+            c.fillStyle = '#f5e6b3'; c.font = '600 19px Cinzel, serif';
+            titleLines.forEach((ln, i) => c.fillText(ln, W / 2, titleY + i * LH));
+
+            c.font = '400 12px Cinzel, serif';
+            const dw = Math.min(W - 110, c.measureText(dateTxt).width + 40);
+            c.strokeStyle = 'rgba(212,175,55,0.45)'; c.lineWidth = 1;
+            [dateY - 18, dateY + 12].forEach(ly => { c.beginPath(); c.moveTo(W / 2 - dw / 2, ly); c.lineTo(W / 2 + dw / 2, ly); c.stroke(); });
+            c.fillStyle = '#f5e6b3';
+            spacedText(c, dateTxt, W / 2, dateY, 1.2);
+
+            // Foto
+            if (hasPhoto) {
+                c.save();
+                roundRectPath(c, photo.x, photo.y, photo.w, photo.h, 18); c.clip();
+                const sw = photoSource.width, sh = photoSource.height;
+                const sc = Math.max(photo.w / sw, photo.h / sh);
+                const w2 = sw * sc, h2 = sh * sc;
+                c.imageSmoothingQuality = 'high';
+                c.drawImage(photoSource, photo.x + (photo.w - w2) / 2, photo.y + (photo.h - h2) / 2, w2, h2);
+                c.restore();
+                roundRectPath(c, photo.x, photo.y, photo.w, photo.h, 18);
+                c.strokeStyle = 'rgba(212,175,55,0.7)'; c.lineWidth = 2; c.stroke();
             }
+
+            // Ramo de tulipanes
+            const bw = [70 * k, 88 * k, 70 * k], ov = 14 * k;
+            const total = bw[0] + bw[1] + bw[2] - 2 * ov;
+            let bx = (W - total) / 2;
+            const pos = [bx + bw[0] / 2, bx + bw[0] - ov + bw[1] / 2, bx + bw[0] + bw[1] - 2 * ov + bw[2] / 2];
+            drawTulip(c, t1, pos[0], bqBase, bw[0], 98 * k, -12);
+            drawTulip(c, t3, pos[2], bqBase, bw[2], 98 * k, 12);
+            drawTulip(c, t2, pos[1], bqBase, bw[1], 124 * k, 0);
+
+            // Divisor y leyenda
+            const lg = (x1, x2) => { const gg = c.createLinearGradient(x1, 0, x2, 0); gg.addColorStop(0, 'rgba(212,175,55,0)'); gg.addColorStop(0.5, '#d4af37'); gg.addColorStop(1, 'rgba(212,175,55,0)'); return gg; };
+            c.strokeStyle = lg(W * 0.18, W / 2 - 10); c.beginPath(); c.moveTo(W * 0.18, dividerY); c.lineTo(W / 2 - 10, dividerY); c.stroke();
+            c.strokeStyle = lg(W / 2 + 10, W * 0.82); c.beginPath(); c.moveTo(W / 2 + 10, dividerY); c.lineTo(W * 0.82, dividerY); c.stroke();
+            c.save(); c.translate(W / 2, dividerY); c.rotate(Math.PI / 4);
+            c.fillStyle = '#c92a35'; c.fillRect(-3.5, -3.5, 7, 7); c.strokeStyle = '#f5e6b3'; c.lineWidth = 1; c.strokeRect(-3.5, -3.5, 7, 7); c.restore();
+            c.fillStyle = '#d4af37'; c.font = '400 9.5px Cinzel, serif';
+            spacedText(c, 'DONDE COMIENZA NUESTRA HISTORIA', W / 2, captionY, 2);
+
+            // Tulipanes de las esquinas
+            drawTulip(c, tc1, 6 + 29, 3 + 82, 58, 82, -7);
+            drawTulip(c, tc2, W - 8 - 29, H - 8, 58, 82, 7);
+
+            // Lazo diagonal TQM
+            c.save();
+            c.beginPath(); c.rect(W - 130, 0, 130, 130); c.clip();
+            c.translate(W - 130 + 83, 40); c.rotate(Math.PI / 4);
+            g = c.createLinearGradient(-85, 0, 85, 0);
+            g.addColorStop(0, '#5e0d13'); g.addColorStop(0.4, '#9e1b24'); g.addColorStop(0.5, '#c92a35'); g.addColorStop(0.6, '#9e1b24'); g.addColorStop(1, '#5e0d13');
+            c.shadowColor = 'rgba(0,0,0,0.5)'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+            c.fillStyle = g; c.fillRect(-85, -16, 170, 32);
+            c.shadowColor = 'transparent';
+            c.fillStyle = '#f5e6b3'; c.fillRect(-85, -16, 170, 1.5); c.fillRect(-85, 14.5, 170, 1.5);
+            c.font = '700 9.9px Cinzel, serif'; c.fillStyle = '#f5e6b3';
+            spacedText(c, 'TQM', 0, 3.5, 2);
+            c.restore();
+            c.font = '20px sans-serif'; c.fillText('🎀', W - 20, 27);
+            c.restore();
+
+            // Bordes
+            roundRectPath(c, 0.5, 0.5, W - 1, H - 1, 22);
+            c.strokeStyle = 'rgba(212,175,55,0.5)'; c.lineWidth = 1; c.stroke();
+            roundRectPath(c, 8, 8, W - 16, H - 16, 15);
+            c.strokeStyle = 'rgba(212,175,55,0.25)'; c.stroke();
+            return cv;
+        }
+
+        async function triggerSaveRecord() {
+            const button = document.getElementById('save-memory-button');
             button.disabled = true;
             button.textContent = 'Preparando recuerdo...';
             try {
-                renderPhoto();
-                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-                const canvas = await html2canvas(card, {
-                    backgroundColor: null,
-                    scale: Math.min(3, Math.max(2, window.devicePixelRatio || 1)),
-                    useCORS: true, allowTaint: false, logging: false,
-                    // El cambio botón -> flores se hace solo en la copia, sin parpadeo en pantalla
-                    onclone: (doc) => { doc.body.classList.add('saving-image'); }
-                });
+                const canvas = await buildKeepsakeCanvas();
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 if (!blob) throw new Error('No se pudo crear el archivo PNG.');
                 const url = URL.createObjectURL(blob);
@@ -784,12 +921,10 @@
                 document.body.appendChild(link); link.click(); link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
                 button.textContent = '¡Recuerdo guardado! ❤️';
-                setTimeout(() => {
-                    button.textContent = 'Guardar recuerdo'; button.disabled = false;
-                }, 2200);
+                setTimeout(() => { button.textContent = 'Guardar recuerdo'; button.disabled = false; }, 2200);
             } catch (error) {
                 console.error('Error al generar el recuerdo:', error);
-                alert('No se pudo generar la imagen. Puedes hacer una captura de pantalla de esta tarjeta.');
+                alert('No se pudo generar la imagen (' + (error && error.message ? error.message : 'error') + '). Puedes hacer una captura de pantalla de esta tarjeta.');
                 button.textContent = 'Guardar recuerdo'; button.disabled = false;
             }
         }
